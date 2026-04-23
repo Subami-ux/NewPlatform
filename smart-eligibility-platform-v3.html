@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BenefitBridge – Smart Eligibility Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --teal:#0d9488;--teal-light:#14b8a6;--teal-dark:#0f766e;
+  --amber:#f59e0b;--amber-light:#fbbf24;
+  --red:#ef4444;--red-light:#fca5a5;
+  --green:#22c55e;--green-light:#bbf7d0;
+  --blue:#3b82f6;
+  --bg:#f0fdf9;--surface:#fff;--surface2:#f8fafc;
+  --border:#e2e8f0;--text:#0f172a;--muted:#64748b;
+  --radius:16px;
+  --shadow:0 4px 24px rgba(13,148,136,.10);
+  --shadow-lg:0 8px 40px rgba(13,148,136,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Sora',sans-serif}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Sora',sans-serif;font-weight:700;font-size:1.1rem;color:var(--teal-dark)}
+.nav-logo span{font-size:1.5rem}
+.lang-selector{display:flex;gap:6px}
+.lang-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:none;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--muted);transition:all .2s}
+.lang-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* PROGRESS */
+.progress-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:none}
+.progress-steps{display:flex;align-items:center;justify-content:center;max-width:700px;margin:0 auto}
+.step-item{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.step-item:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+.step-item.done:not(:last-child)::after{background:var(--teal)}
+.step-dot{width:28px;height:28px;border-radius:50%;background:var(--border);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--muted);z-index:1;transition:all .3s}
+.step-item.active .step-dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.step-item.done .step-dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.step-label{font-size:.68rem;color:var(--muted);margin-top:4px;text-align:center}
+.step-item.active .step-label{color:var(--teal);font-weight:600}
+
+/* LAYOUT */
+.container{max-width:700px;margin:0 auto;padding:28px 16px 100px}
+.section{display:none;animation:fadeUp .4s ease}
+.section.visible{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:28px;box-shadow:var(--shadow);margin-bottom:20px}
+.card-title{font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.card-sub{font-size:.9rem;color:var(--muted);margin-bottom:22px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0f766e 0%,#0d9488 50%,#14b8a6 100%);color:#fff;padding:52px 24px 68px;text-align:center;border-radius:var(--radius);margin-bottom:24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.hero h1{font-size:clamp(1.7rem,5vw,2.7rem);font-weight:800;margin-bottom:12px;line-height:1.15}
+.hero p{font-size:1rem;opacity:.9;max-width:520px;margin:0 auto 32px}
+.cta-btn{background:var(--amber);color:#1a1a1a;font-weight:700;border:none;border-radius:50px;padding:16px 36px;font-size:1rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(245,158,11,.35);font-family:'Sora',sans-serif}
+.cta-btn:hover{background:var(--amber-light);transform:translateY(-2px)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.85rem;font-weight:600;color:var(--text)}
+input,select{padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);font-size:.95rem;font-family:'DM Sans',sans-serif;background:var(--surface2);transition:border-color .2s;-webkit-appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1}
+.voice-btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:0 16px;cursor:pointer;font-size:1.1rem;transition:all .2s;flex-shrink:0}
+.voice-btn.recording{background:var(--red);animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.error-msg{font-size:.78rem;color:var(--red);margin-top:2px}
+.submit-btn{width:100%;background:var(--teal);color:#fff;border:none;border-radius:50px;padding:15px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px;font-family:'Sora',sans-serif;box-shadow:0 4px 16px rgba(13,148,136,.25)}
+.submit-btn:hover{background:var(--teal-dark);transform:translateY(-1px)}
+.fs-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:var(--surface2);cursor:pointer;font-weight:700;font-size:.9rem;transition:all .2s;font-family:'DM Sans',sans-serif}
+.fs-btn.selected{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* RESULT BANNER */
+.result-banner{background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;border-radius:var(--radius);padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-lg)}
+.result-icon{font-size:2.5rem}
+.result-text h2{font-size:1.5rem;font-weight:800}
+.result-text p{opacity:.9;font-size:.9rem;margin-top:2px}
+
+/* SCHEME CARDS */
+.scheme-card{background:var(--surface);border-radius:var(--radius);border:1.5px solid var(--border);padding:20px 22px;margin-bottom:14px;cursor:pointer;transition:all .25s;display:flex;align-items:flex-start;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.scheme-card:hover{border-color:var(--teal);box-shadow:var(--shadow);transform:translateY(-2px)}
+.scheme-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.scheme-icon.india{background:#fff3cd}
+.scheme-icon.us{background:#dbeafe}
+.scheme-body{flex:1}
+.scheme-name{font-weight:700;font-size:1rem;margin-bottom:4px}
+.scheme-desc{font-size:.84rem;color:var(--muted);margin-bottom:8px}
+.scheme-meta{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.badge-teal{background:#ccfbf1;color:#0f766e}
+.badge-amber{background:#fef3c7;color:#b45309}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-green{background:#dcfce7;color:#166534}
+.view-btn{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;align-self:center;flex-shrink:0}
+.view-btn:hover{background:var(--teal-dark)}
+
+/* DETAIL */
+.detail-header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.back-btn{background:none;border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);transition:all .2s}
+.back-btn:hover{border-color:var(--teal);color:var(--teal)}
+.scheme-big-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0}
+.detail-title{font-size:1.3rem;font-weight:800}
+.detail-sub{font-size:.85rem;color:var(--muted)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.info-item{background:var(--surface2);border-radius:10px;padding:14px;border:1px solid var(--border)}
+.info-label{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.info-value{font-size:1rem;font-weight:700;color:var(--text);margin-top:4px}
+.section-label{font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:14px}
+
+/* ══════════════════════════════════
+   DOCUMENT UPLOAD & VERIFICATION
+══════════════════════════════════ */
+.doc-upload-list{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+
+.doc-upload-item{
+  border:2px solid var(--border);border-radius:14px;
+  padding:16px 18px;background:var(--surface);
+  transition:border-color .2s;
+}
+.doc-upload-item.uploaded{border-color:var(--blue)}
+.doc-upload-item.verified-ok{border-color:var(--green);background:#f0fdf4}
+.doc-upload-item.verified-fail{border-color:var(--red);background:#fff5f5}
+
+.doc-header{display:flex;align-items:center;gap:12px}
+.doc-icon-wrap{
+  width:40px;height:40px;border-radius:10px;background:var(--surface2);
+  border:1.5px solid var(--border);display:flex;align-items:center;
+  justify-content:center;font-size:1.2rem;flex-shrink:0
+}
+.doc-name{font-weight:600;font-size:.93rem;flex:1}
+.doc-required{font-size:.75rem;color:var(--muted)}
+.doc-status-badge{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700;
+  flex-shrink:0;
+}
+.ds-pending{background:#f1f5f9;color:var(--muted)}
+.ds-uploading{background:#e0f2fe;color:#0369a1}
+.ds-verifying{background:#fef3c7;color:#b45309;animation:blink 1s infinite}
+.ds-ok{background:#dcfce7;color:#166534}
+.ds-fail{background:#fee2e2;color:#991b1b}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+
+.upload-trigger{
+  display:flex;align-items:center;gap:8px;
+  margin-top:12px;padding:10px 14px;
+  border:1.5px dashed var(--border);border-radius:10px;
+  cursor:pointer;font-size:.85rem;color:var(--muted);
+  transition:all .2s;background:var(--surface2);
+}
+.upload-trigger:hover{border-color:var(--teal);color:var(--teal);background:#f0fdf9}
+.upload-trigger input[type=file]{display:none}
+
+.preview-thumb{
+  width:56px;height:56px;border-radius:8px;object-fit:cover;
+  border:1.5px solid var(--border);margin-top:10px;
+}
+.preview-filename{font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* AI Verification result */
+.ai-result{
+  margin-top:12px;border-radius:10px;padding:12px 14px;
+  font-size:.85rem;line-height:1.55;
+}
+.ai-result.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.ai-result.fail{background:#fff5f5;border:1px solid #fca5a5;color:#991b1b}
+.ai-result-header{font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px;font-size:.88rem}
+.ai-result-body{color:#374151;font-size:.83rem}
+
+/* Thinking spinner */
+.thinking{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin-top:10px}
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Final verdict */
+.verdict-bar{
+  border-radius:var(--radius);padding:22px 24px;margin-top:8px;
+  display:flex;align-items:center;gap:16px;
+}
+.verdict-bar.approved{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}
+.verdict-bar.rejected{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff}
+.verdict-bar.pending{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff}
+.verdict-icon{font-size:2.4rem}
+.verdict-title{font-size:1.25rem;font-weight:800;font-family:'Sora',sans-serif}
+.verdict-sub{font-size:.88rem;opacity:.9;margin-top:3px}
+
+.verify-all-btn{
+  width:100%;background:linear-gradient(90deg,var(--teal),var(--teal-light));
+  color:#fff;border:none;border-radius:50px;padding:15px;
+  font-size:1rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;
+  box-shadow:0 4px 16px rgba(13,148,136,.3);transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.verify-all-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(13,148,136,.4)}
+.verify-all-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+.doc-progress{margin:16px 0}
+.doc-progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.doc-progress-fill{height:100%;background:var(--teal);border-radius:3px;transition:width .5s ease}
+.doc-progress-label{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between}
+
+/* TRACKER */
+.pipeline{display:flex;align-items:flex-start;gap:0;margin-bottom:24px;position:relative}
+.pipe-step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.pipe-step:not(:last-child)::after{content:'';position:absolute;top:19px;left:50%;width:100%;height:3px;background:var(--border);z-index:0;transition:background .5s}
+.pipe-step.done:not(:last-child)::after{background:var(--teal)}
+.pipe-circle{width:40px;height:40px;border-radius:50%;background:var(--border);border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;z-index:1;transition:all .4s;position:relative}
+.pipe-step.done .pipe-circle{background:var(--teal);border-color:var(--teal);color:#fff}
+.pipe-step.active .pipe-circle{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 0 0 4px rgba(245,158,11,.2);animation:pulsePipe 1.5s infinite}
+.pipe-step.rejected .pipe-circle{background:var(--red);border-color:var(--red);color:#fff}
+@keyframes pulsePipe{0%,100%{box-shadow:0 0 0 4px rgba(245,158,11,.2)}50%{box-shadow:0 0 0 8px rgba(245,158,11,.1)}}
+.pipe-label{font-size:.72rem;font-weight:600;margin-top:6px;color:var(--muted);text-align:center}
+.pipe-step.done .pipe-label,.pipe-step.active .pipe-label{color:var(--teal)}
+.pipe-step.rejected .pipe-label{color:var(--red)}
+
+.tracker-tab{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:none;cursor:pointer;font-size:.84rem;font-weight:600;color:var(--muted);transition:all .2s}
+.tracker-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.notif-bar{background:linear-gradient(90deg,var(--teal),var(--teal-light));color:#fff;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:.88rem;margin-bottom:12px}
+.status-card{background:var(--surface2);border-radius:12px;padding:18px;border:1px solid var(--border);margin-bottom:12px}
+.status-row{display:flex;justify-content:space-between;align-items:center}
+.status-date{font-size:.8rem;color:var(--muted)}
+.status-badge{padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:700}
+.status-submitted{background:#e0f2fe;color:#0369a1}
+.status-review{background:#fef3c7;color:#b45309}
+.status-approved{background:#dcfce7;color:#166534}
+.status-rejected{background:#fee2e2;color:#991b1b}
+
+/* ACTION BTNS */
+.checklist-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.action-btn{flex:1;min-width:120px;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.action-btn:hover{border-color:var(--teal);color:var(--teal);background:#f0fdf9}
+.action-btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.action-btn.primary:hover{background:var(--teal-dark)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:none;justify-content:space-around;padding:10px 0 18px;z-index:100}
+.bottom-nav.visible{display:flex}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--muted);font-size:.72rem;font-weight:600;transition:color .2s;border:none;background:none;padding:4px 12px;font-family:'DM Sans',sans-serif}
+.nav-item span{font-size:1.3rem}
+.nav-item.active{color:var(--teal)}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:500;opacity:0;transition:all .3s;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ONBOARDING */
+#onboarding{position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;backdrop-filter:blur(4px)}
+.onboarding-card{background:var(--surface);border-radius:20px;padding:36px 28px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.ob-icon{font-size:3rem;margin-bottom:12px}
+.ob-items{text-align:left;background:var(--surface2);border-radius:12px;padding:14px 18px;margin-bottom:22px;list-style:none}
+.ob-items li{padding:5px 0;font-size:.88rem;display:flex;align-items:center;gap:8px}
+.ob-items li::before{content:'✓';color:var(--teal);font-weight:700}
+
+/* ZERO STATE */
+.zero-state{text-align:center;padding:40px 20px}
+.zero-state .zero-icon{font-size:3.5rem;margin-bottom:16px}
+
+@media(max-width:480px){
+  .form-grid{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:1fr}
+  .hero{padding:36px 16px 52px}
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="onboarding-card">
+    <div class="ob-icon">🏛️</div>
+    <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:10px">Find Benefits You Deserve</h2>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;line-height:1.6">Discover government welfare schemes you qualify for — then upload documents for instant AI verification.</p>
+    <ul class="ob-items">
+      <li>Enter your profile in under 2 minutes</li>
+      <li>Upload documents for each scheme</li>
+      <li>AI verifies & approves instantly</li>
+      <li>Available in English, हिंदी & Español</li>
+    </ul>
+    <button class="cta-btn" onclick="closeOnboarding()" style="width:100%">Get Started →</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>🏛️</span> BenefitBridge</div>
+  <div class="lang-selector">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('hi')">हि</button>
+    <button class="lang-btn" onclick="setLang('es')">ES</button>
+  </div>
+</nav>
+
+<!-- PROGRESS -->
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-steps">
+    <div class="step-item" id="pstep1"><div class="step-dot">1</div><div class="step-label">Profile</div></div>
+    <div class="step-item" id="pstep2"><div class="step-dot">2</div><div class="step-label">Results</div></div>
+    <div class="step-item" id="pstep3"><div class="step-dot">3</div><div class="step-label">Upload</div></div>
+    <div class="step-item" id="pstep4"><div class="step-dot">4</div><div class="step-label">Verify</div></div>
+    <div class="step-item" id="pstep5"><div class="step-dot">5</div><div class="step-label">Tracker</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div id="heroSection" class="section visible">
+    <div class="hero">
+      <h1>Check Your Government Benefits</h1>
+      <p>Instantly discover schemes you qualify for in India & the U.S. Upload documents and get AI-powered verification.</p>
+      <button class="cta-btn" onclick="showSection('profile')">✅ Check My Benefits</button>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="section" id="profileSection">
+    <div class="card">
+      <div class="card-title">Tell Us About Yourself</div>
+      <div class="card-sub">Fill in your details to find matching schemes. Your data stays private.</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Age *</label>
+          <div class="input-row">
+            <input type="number" id="fAge" placeholder="e.g. 35" min="1" max="100"/>
+            <button class="voice-btn" onclick="startVoice('fAge')" title="Voice input">🎤</button>
+          </div>
+          <span class="error-msg" id="errAge"></span>
+        </div>
+        <div class="form-group">
+          <label>Annual Income *</label>
+          <select id="fIncome">
+            <option value="">Select range</option>
+            <option value="very_low">Below ₹1L / $10k</option>
+            <option value="low">₹1L–₹2.5L / $10k–$25k</option>
+            <option value="medium">₹2.5L–₹5L / $25k–$50k</option>
+            <option value="high">Above ₹5L / $50k+</option>
+          </select>
+          <span class="error-msg" id="errIncome"></span>
+        </div>
+        <div class="form-group">
+          <label>Location *</label>
+          <select id="fLocation">
+            <option value="">Select</option>
+            <option value="india_rural">India – Rural</option>
+            <option value="india_urban">India – Urban</option>
+            <option value="us_rural">U.S. – Rural</option>
+            <option value="us_urban">U.S. – Urban</option>
+          </select>
+          <span class="error-msg" id="errLocation"></span>
+        </div>
+        <div class="form-group">
+          <label>Occupation *</label>
+          <select id="fOccupation">
+            <option value="">Select</option>
+            <option value="farmer">Farmer</option>
+            <option value="salaried">Salaried Employee</option>
+            <option value="self_employed">Self-Employed</option>
+            <option value="unemployed">Unemployed</option>
+            <option value="student">Student</option>
+          </select>
+          <span class="error-msg" id="errOccupation"></span>
+        </div>
+        <div class="form-group full">
+          <label>Family Size *</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+            <button class="fs-btn" onclick="selectFamilySize(this,'1')">1</button>
+            <button class="fs-btn" onclick="selectFamilySize(this,'2')">2</button>
+            <button class="fs-btn" onclick="selectFamilySize(this,'3')">3</button>
+            <button class="fs-btn" onclick="selectFamilySize(this,'4')">4</button>
+            <button class="fs-btn" onclick="selectFamilySize(this,'5+')">5+</button>
+          </div>
+          <span class="error-msg" id="errFamily"></span>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="checkEligibility()">🔍 Check My Eligibility</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="section" id="resultsSection">
+    <div id="resultBanner"></div>
+    <div id="schemeList"></div>
+  </div>
+
+  <!-- UPLOAD & VERIFY -->
+  <div class="section" id="uploadSection">
+    <div id="uploadHeader" class="detail-header">
+      <button class="back-btn" onclick="showSection('results')">← Back</button>
+      <div id="uploadSchemeIcon" class="scheme-big-icon"></div>
+      <div>
+        <div class="detail-title" id="uploadSchemeTitle">Upload Documents</div>
+        <div class="detail-sub" id="uploadSchemeSub">Upload your documents for AI verification</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📎 Document Upload</div>
+      <div class="card-sub">Upload each required document. Our AI will verify them against <strong id="uploadSchemeNameInline"></strong> eligibility criteria.</div>
+
+      <div class="doc-progress" id="docProgress" style="display:none">
+        <div class="doc-progress-label">
+          <span id="progressLabel">Verifying documents…</span>
+          <span id="progressCount">0 / 0</span>
+        </div>
+        <div class="doc-progress-bar"><div class="doc-progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="doc-upload-list" id="docUploadList"></div>
+
+      <div id="verdictWrap" style="display:none"></div>
+
+      <button class="verify-all-btn" id="verifyAllBtn" onclick="verifyAllDocs()" style="display:none">
+        🤖 Verify All Documents with AI
+      </button>
+    </div>
+  </div>
+
+  <!-- TRACKER -->
+  <div class="section" id="trackerSection">
+    <div class="card">
+      <div class="card-title">Application Tracker</div>
+      <div class="card-sub">Track your application status in real time.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px" id="trackerTabs"></div>
+      <div class="notif-bar" id="trackerNotif">🔔 <span id="notifText">Latest update available below</span></div>
+      <div class="pipeline" id="pipeline"></div>
+      <div id="statusHistory"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="nav-item" id="nav-profile" onclick="showSection('profile')"><span>👤</span><span>Profile</span></button>
+  <button class="nav-item" id="nav-results" onclick="showSection('results')"><span>🏆</span><span>Results</span></button>
+  <button class="nav-item" id="nav-upload" onclick="showSection('upload')"><span>📎</span><span>Upload</span></button>
+  <button class="nav-item" id="nav-tracker" onclick="showSection('tracker')"><span>📋</span><span>Tracker</span></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  SCHEME DATA
+// ══════════════════════════════════════
+const SCHEMES = [
+  {
+    id:'pm_kisan', name:'PM-Kisan', country:'india', icon:'🌾', iconBg:'india',
+    desc:'Income support of ₹6,000/year for small and marginal farmers.',
+    benefit:'₹6,000/year', type:'Agricultural Support', beneficiary:'12 crore farmers',
+    eligibility: p => ['india_rural','india_urban'].includes(p.location) && p.occupation==='farmer' && ['very_low','low'].includes(p.income),
+    docs:[
+      {name:'Aadhaar Card', hint:'National identity card issued by UIDAI', icon:'🪪'},
+      {name:'Land Ownership Records', hint:'Patta/7-12 extract showing land in your name', icon:'📜'},
+      {name:'Bank Passbook / IFSC', hint:'Showing account number and IFSC code', icon:'🏦'},
+      {name:'Income Certificate', hint:'Issued by local tehsildar/revenue officer', icon:'📄'},
+    ],
+    criteria:'The document must confirm: (1) Indian citizenship via Aadhaar, (2) farmer occupation / land ownership, (3) annual income below ₹1.5 lakh, (4) active bank account for direct benefit transfer.'
+  },
+  {
+    id:'ayushman', name:'Ayushman Bharat', country:'india', icon:'🏥', iconBg:'india',
+    desc:'Health coverage up to ₹5 lakh per family per year.',
+    benefit:'₹5 lakh/year', type:'Health Insurance', beneficiary:'10 crore families',
+    eligibility: p => ['india_rural','india_urban'].includes(p.location) && ['very_low','low','medium'].includes(p.income) && (p.familySize==='4'||p.familySize==='5+'||parseInt(p.familySize)>=3),
+    docs:[
+      {name:'Aadhaar Card', hint:'For identity and biometric verification', icon:'🪪'},
+      {name:'Ration Card', hint:'BPL/AAY ration card showing family members', icon:'📋'},
+      {name:'Income Certificate', hint:'Confirming household income below ₹2.5 lakh', icon:'📄'},
+      {name:'SECC 2011 Record', hint:'Socio-Economic Caste Census confirmation', icon:'🗂️'},
+    ],
+    criteria:'The document must confirm: (1) Indian identity via Aadhaar, (2) household income below ₹2.5 lakh per year, (3) family size of 3 or more members, (4) inclusion in SECC/BPL list.'
+  },
+  {
+    id:'pds', name:'Public Distribution System', country:'india', icon:'🍚', iconBg:'india',
+    desc:'Subsidized food grains at below-market prices via ration shops.',
+    benefit:'5 kg grain/month', type:'Food Security', beneficiary:'81 crore people',
+    eligibility: p => ['india_rural','india_urban'].includes(p.location) && ['very_low','low'].includes(p.income),
+    docs:[
+      {name:'Aadhaar Card', hint:'Identity verification', icon:'🪪'},
+      {name:'Proof of Residence', hint:'Utility bill, rental agreement, or voter ID', icon:'🏠'},
+      {name:'BPL / AAY Certificate', hint:'Below Poverty Line category certificate', icon:'📄'},
+    ],
+    criteria:'The document must confirm: (1) Indian identity, (2) proof of residence in the state, (3) BPL/AAY status confirming low income, (4) no duplicate ration card.'
+  },
+  {
+    id:'snap', name:'SNAP', country:'us', icon:'🛒', iconBg:'us',
+    desc:'Monthly food benefits for low-income households in the U.S.',
+    benefit:'Up to $291/month', type:'Food Assistance', beneficiary:'42M Americans',
+    eligibility: p => ['us_rural','us_urban'].includes(p.location) && ['very_low','low'].includes(p.income),
+    docs:[
+      {name:'Government-issued Photo ID', hint:'Driver\'s license, state ID, or passport', icon:'🪪'},
+      {name:'Proof of Address', hint:'Utility bill or lease showing current address', icon:'🏠'},
+      {name:'Social Security Card', hint:'Original SSN card or official document', icon:'🔐'},
+      {name:'Proof of Income', hint:'Recent pay stubs or employer letter', icon:'💵'},
+    ],
+    criteria:'The document must confirm: (1) U.S. residency and valid government ID, (2) current address, (3) Social Security Number, (4) gross monthly income below 130% of federal poverty level.'
+  },
+  {
+    id:'medicaid', name:'Medicaid', country:'us', icon:'💊', iconBg:'us',
+    desc:'Free or low-cost health coverage for low-income adults, families, and pregnant women.',
+    benefit:'Free healthcare', type:'Health Coverage', beneficiary:'90M Americans',
+    eligibility: p => ['us_rural','us_urban'].includes(p.location) && ['very_low','low','medium'].includes(p.income),
+    docs:[
+      {name:'Government-issued Photo ID', hint:'Driver\'s license or passport', icon:'🪪'},
+      {name:'Proof of Citizenship / Immigration Status', hint:'Birth certificate, passport, or green card', icon:'🌐'},
+      {name:'Social Security Card', hint:'For all household members applying', icon:'🔐'},
+      {name:'Proof of Income', hint:'Pay stubs, tax return, or employer statement', icon:'💵'},
+      {name:'Proof of Residence', hint:'Recent utility bill or bank statement', icon:'🏠'},
+    ],
+    criteria:'The document must confirm: (1) U.S. citizenship or qualifying immigration status, (2) state residency, (3) Social Security Number, (4) household income at or below Medicaid threshold for state, (5) identity verification.'
+  }
+];
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentLang = 'en';
+let profile = {};
+let matchedSchemes = [];
+let selectedScheme = null;
+let familySize = '';
+let docStates = {}; // { docIndex: { file, base64, mimeType, status, aiResult } }
+let trackerData = {};
+
+// ══════════════════════════════════════
+//  LANGUAGE
+// ══════════════════════════════════════
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+}
+
+// ══════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════
+function showSection(name) {
+  ['hero','profile','results','upload','tracker'].forEach(n => {
+    document.getElementById(n+'Section')?.classList.remove('visible');
+  });
+  document.getElementById(name+'Section').classList.add('visible');
+
+  const pw = document.getElementById('progressWrap');
+  const bn = document.getElementById('bottomNav');
+  if (name==='hero') { pw.style.display='none'; bn.classList.remove('visible'); }
+  else { pw.style.display='block'; bn.classList.add('visible'); }
+
+  const steps = ['profile','results','upload','verify','tracker'];
+  const stepMap = {profile:0,results:1,upload:2,tracker:4};
+  const idx = stepMap[name] ?? 0;
+  [1,2,3,4,5].forEach((n,i) => {
+    const el = document.getElementById('pstep'+n);
+    el.classList.remove('active','done');
+    if (i < idx) el.classList.add('done');
+    else if (i===idx) el.classList.add('active');
+  });
+
+  ['profile','results','upload','tracker'].forEach(n => document.getElementById('nav-'+n)?.classList.remove('active'));
+  if (['profile','results','upload','tracker'].includes(name)) document.getElementById('nav-'+name)?.classList.add('active');
+
+  if (name==='tracker') renderTracker();
+}
+
+// ══════════════════════════════════════
+//  FAMILY SIZE
+// ══════════════════════════════════════
+function selectFamilySize(btn, val) {
+  document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  familySize = val;
+}
+
+// ══════════════════════════════════════
+//  VALIDATION
+// ══════════════════════════════════════
+function validate() {
+  let ok = true;
+  ['Age','Income','Location','Occupation','Family'].forEach(f => {
+    document.getElementById('err'+f).textContent = '';
+  });
+  const age = document.getElementById('fAge').value;
+  if (!age || age<1 || age>120) { document.getElementById('errAge').textContent='Enter a valid age.'; ok=false; }
+  if (!document.getElementById('fIncome').value) { document.getElementById('errIncome').textContent='Select income range.'; ok=false; }
+  if (!document.getElementById('fLocation').value) { document.getElementById('errLocation').textContent='Select location.'; ok=false; }
+  if (!document.getElementById('fOccupation').value) { document.getElementById('errOccupation').textContent='Select occupation.'; ok=false; }
+  if (!familySize) { document.getElementById('errFamily').textContent='Select family size.'; ok=false; }
+  return ok;
+}
+
+// ══════════════════════════════════════
+//  ELIGIBILITY ENGINE
+// ══════════════════════════════════════
+function checkEligibility() {
+  if (!validate()) return;
+  profile = {
+    age: parseInt(document.getElementById('fAge').value),
+    income: document.getElementById('fIncome').value,
+    location: document.getElementById('fLocation').value,
+    occupation: document.getElementById('fOccupation').value,
+    familySize
+  };
+  matchedSchemes = SCHEMES.filter(s => s.eligibility(profile));
+
+  const banner = document.getElementById('resultBanner');
+  const list = document.getElementById('schemeList');
+
+  if (!matchedSchemes.length) {
+    banner.innerHTML = `<div class="zero-state"><div class="zero-icon">😔</div><h3>No Matching Schemes</h3><p>Based on your profile, no schemes matched. Try adjusting your income or location.</p><button class="submit-btn" style="width:auto;padding:12px 28px" onclick="showSection('profile')">Update Profile</button></div>`;
+    list.innerHTML = '';
+  } else {
+    banner.innerHTML = `<div class="result-banner"><div class="result-icon">🎉</div><div class="result-text"><h2>You qualify for ${matchedSchemes.length} scheme${matchedSchemes.length>1?'s':''}!</h2><p>Tap any scheme to upload documents and get verified.</p></div></div>`;
+    list.innerHTML = matchedSchemes.map(s => `
+      <div class="scheme-card" onclick="openUpload('${s.id}')">
+        <div class="scheme-icon ${s.iconBg}">${s.icon}</div>
+        <div class="scheme-body">
+          <div class="scheme-name">${s.name}</div>
+          <div class="scheme-desc">${s.desc}</div>
+          <div class="scheme-meta">
+            <span class="badge badge-teal">${s.benefit}</span>
+            <span class="badge badge-amber">${s.type}</span>
+            <span class="badge badge-blue">${s.country==='india'?'🇮🇳 India':'🇺🇸 U.S.'}</span>
+          </div>
+        </div>
+        <button class="view-btn">Upload Docs</button>
+      </div>`).join('');
+  }
+  showSection('results');
+}
+
+// ══════════════════════════════════════
+//  UPLOAD SECTION
+// ══════════════════════════════════════
+function openUpload(id) {
+  selectedScheme = SCHEMES.find(s => s.id===id);
+  if (!selectedScheme) return;
+  const s = selectedScheme;
+  docStates = {};
+
+  document.getElementById('uploadSchemeIcon').innerHTML = s.icon;
+  document.getElementById('uploadSchemeIcon').className = `scheme-big-icon scheme-icon ${s.iconBg}`;
+  document.getElementById('uploadSchemeTitle').textContent = s.name + ' – Document Upload';
+  document.getElementById('uploadSchemeSub').textContent = `Upload ${s.docs.length} required documents for AI verification`;
+  document.getElementById('uploadSchemeNameInline').textContent = s.name;
+
+  const list = document.getElementById('docUploadList');
+  list.innerHTML = s.docs.map((doc, i) => `
+    <div class="doc-upload-item" id="docItem${i}">
+      <div class="doc-header">
+        <div class="doc-icon-wrap">${doc.icon}</div>
+        <div style="flex:1">
+          <div class="doc-name">${doc.name}</div>
+          <div class="doc-required">${doc.hint}</div>
+        </div>
+        <span class="doc-status-badge ds-pending" id="docBadge${i}">⏳ Pending</span>
+      </div>
+      <label class="upload-trigger" for="docFile${i}">
+        <input type="file" id="docFile${i}" accept="image/*,application/pdf"
+          onchange="handleFileSelect(${i}, this)"/>
+        📁 Click to upload or drag file here
+      </label>
+      <div id="docPreview${i}"></div>
+      <div id="docAiResult${i}"></div>
+    </div>`).join('');
+
+  document.getElementById('verdictWrap').style.display = 'none';
+  document.getElementById('verdictWrap').innerHTML = '';
+  document.getElementById('verifyAllBtn').style.display = 'none';
+  document.getElementById('docProgress').style.display = 'none';
+
+  showSection('upload');
+}
+
+function handleFileSelect(idx, input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const item = document.getElementById('docItem'+idx);
+  const badge = document.getElementById('docBadge'+idx);
+  const preview = document.getElementById('docPreview'+idx);
+
+  badge.className = 'doc-status-badge ds-uploading';
+  badge.textContent = '📤 Uploaded';
+  item.className = 'doc-upload-item uploaded';
+
+  // Show preview
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const b64 = e.target.result.split(',')[1];
+      docStates[idx] = { file, base64: b64, mimeType: file.type, status: 'uploaded' };
+      preview.innerHTML = `<img src="${e.target.result}" class="preview-thumb"/><div class="preview-filename">📎 ${file.name} (${(file.size/1024).toFixed(1)} KB)</div>`;
+      checkShowVerifyButton();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // PDF or other
+    const reader = new FileReader();
+    reader.onload = e => {
+      const b64 = e.target.result.split(',')[1];
+      docStates[idx] = { file, base64: b64, mimeType: file.type, status: 'uploaded' };
+      preview.innerHTML = `<div class="preview-filename" style="margin-top:10px">📄 ${file.name} (${(file.size/1024).toFixed(1)} KB)</div>`;
+      checkShowVerifyButton();
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function checkShowVerifyButton() {
+  const total = selectedScheme.docs.length;
+  const uploaded = Object.keys(docStates).length;
+  const btn = document.getElementById('verifyAllBtn');
+  if (uploaded > 0) {
+    btn.style.display = 'flex';
+    if (uploaded < total) {
+      btn.textContent = `🤖 Verify ${uploaded} of ${total} Uploaded Documents`;
+    } else {
+      btn.innerHTML = `🤖 Verify All ${total} Documents with AI`;
+    }
+  }
+}
+
+// ══════════════════════════════════════
+//  AI VERIFICATION
+// ══════════════════════════════════════
+async function verifyAllDocs() {
+  const btn = document.getElementById('verifyAllBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Verifying with AI…';
+
+  const indices = Object.keys(docStates).map(Number);
+  const total = indices.length;
+  let done = 0;
+
+  document.getElementById('docProgress').style.display = 'block';
+  document.getElementById('progressCount').textContent = `0 / ${total}`;
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('verdictWrap').style.display = 'none';
+
+  // Mark all as "verifying"
+  indices.forEach(i => {
+    const badge = document.getElementById('docBadge'+i);
+    badge.className = 'doc-status-badge ds-verifying';
+    badge.textContent = '🔍 Verifying…';
+    document.getElementById('docAiResult'+i).innerHTML = `<div class="thinking"><div class="spinner"></div> AI is analyzing this document…</div>`;
+  });
+
+  // Verify each doc sequentially
+  for (const idx of indices) {
+    await verifyDocument(idx);
+    done++;
+    document.getElementById('progressCount').textContent = `${done} / ${total}`;
+    document.getElementById('progressFill').style.width = `${(done/total)*100}%`;
+    document.getElementById('progressLabel').textContent = `Verified ${done} of ${total} documents`;
+  }
+
+  // Final verdict
+  renderFinalVerdict();
+  btn.style.display = 'none';
+}
+
+async function verifyDocument(idx) {
+  const state = docStates[idx];
+  const doc = selectedScheme.docs[idx];
+  const s = selectedScheme;
+  const badge = document.getElementById('docBadge'+idx);
+  const resultEl = document.getElementById('docAiResult'+idx);
+  const item = document.getElementById('docItem'+idx);
+
+  const isPDF = state.mimeType === 'application/pdf';
+
+  // Build message content
+  const userContent = [];
+
+  if (!isPDF) {
+    userContent.push({
+      type: 'image',
+      source: { type: 'base64', media_type: state.mimeType, data: state.base64 }
+    });
+  }
+
+  userContent.push({
+    type: 'text',
+    text: `You are an expert government document verifier for welfare scheme applications.
+
+Document being reviewed: "${doc.name}"
+Scheme: ${s.name} (${s.country === 'india' ? 'India' : 'United States'})
+Applicant profile: Age ${profile.age}, Income bracket: ${profile.income}, Location: ${profile.location}, Occupation: ${profile.occupation}, Family size: ${profile.familySize}
+
+Eligibility criteria this document must support:
+${s.criteria}
+
+${isPDF ? `The user uploaded a PDF document named "${state.file.name}". Since this is a PDF, analyze based on the filename and context.` : 'Analyze the uploaded document image above.'}
+
+Your task:
+1. Identify what type of document this appears to be
+2. Check if it matches the required document type: "${doc.name}"
+3. Assess if the visible information supports the applicant's stated profile
+4. Give a clear APPROVED or NEEDS_REVIEW verdict
+
+Respond in this exact JSON format only, no markdown:
+{
+  "verdict": "APPROVED" or "NEEDS_REVIEW",
+  "documentType": "what document type this appears to be",
+  "confidence": "HIGH" or "MEDIUM" or "LOW",
+  "matchesRequired": true or false,
+  "profileConsistency": "brief assessment of whether doc info matches stated profile",
+  "issues": ["list any issues, empty array if none"],
+  "summary": "2-sentence plain English summary of verification result"
+}`
+  });
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        messages: [{ role: 'user', content: userContent }]
+      })
+    });
+
+    const data = await response.json();
+    const rawText = data.content?.map(c => c.text||'').join('').trim();
+
+    let result;
+    try {
+      const cleaned = rawText.replace(/```json|```/g,'').trim();
+      result = JSON.parse(cleaned);
+    } catch(e) {
+      // Fallback parse
+      result = {
+        verdict: rawText.includes('APPROVED') ? 'APPROVED' : 'NEEDS_REVIEW',
+        documentType: doc.name,
+        confidence: 'MEDIUM',
+        matchesRequired: rawText.includes('APPROVED'),
+        profileConsistency: 'Unable to fully parse AI response.',
+        issues: rawText.includes('APPROVED') ? [] : ['Review document manually'],
+        summary: rawText.slice(0,200) || 'Verification completed.'
+      };
+    }
+
+    docStates[idx].status = result.verdict === 'APPROVED' ? 'ok' : 'fail';
+    docStates[idx].aiResult = result;
+
+    const isOk = result.verdict === 'APPROVED';
+    badge.className = `doc-status-badge ${isOk ? 'ds-ok' : 'ds-fail'}`;
+    badge.textContent = isOk ? '✅ Verified' : '⚠️ Needs Review';
+    item.className = `doc-upload-item ${isOk ? 'verified-ok' : 'verified-fail'}`;
+
+    resultEl.innerHTML = `
+      <div class="ai-result ${isOk ? 'ok' : 'fail'}">
+        <div class="ai-result-header">
+          ${isOk ? '✅' : '⚠️'}
+          ${isOk ? 'Document Verified' : 'Needs Review'}
+          <span style="margin-left:auto;font-size:.75rem;opacity:.7">${result.confidence} confidence</span>
+        </div>
+        <div class="ai-result-body">
+          <strong>Document type:</strong> ${result.documentType}<br/>
+          <strong>Profile match:</strong> ${result.profileConsistency}<br/>
+          ${result.issues.length ? `<strong>Issues:</strong> ${result.issues.join(', ')}<br/>` : ''}
+          <div style="margin-top:6px">${result.summary}</div>
+        </div>
+      </div>`;
+
+  } catch(err) {
+    docStates[idx].status = 'fail';
+    badge.className = 'doc-status-badge ds-fail';
+    badge.textContent = '❌ Error';
+    item.className = 'doc-upload-item verified-fail';
+    resultEl.innerHTML = `<div class="ai-result fail"><div class="ai-result-header">⚠️ Verification Error</div><div class="ai-result-body">Could not reach AI verification service. Please check your connection and try again.</div></div>`;
+  }
+}
+
+// ══════════════════════════════════════
+//  FINAL VERDICT
+// ══════════════════════════════════════
+function renderFinalVerdict() {
+  const states = Object.values(docStates);
+  const okCount = states.filter(s => s.status==='ok').length;
+  const failCount = states.filter(s => s.status==='fail').length;
+  const total = states.length;
+  const schemeTotal = selectedScheme.docs.length;
+
+  let verdict, icon, title, sub, cls;
+
+  if (okCount === total && total === schemeTotal) {
+    verdict = 'approved'; icon = '🎉'; cls = 'approved';
+    title = 'Application Approved!';
+    sub = `All ${total} documents verified successfully. Your ${selectedScheme.name} application has been approved and submitted for processing.`;
+  } else if (okCount === total && total < schemeTotal) {
+    verdict = 'pending'; icon = '⏳'; cls = 'pending';
+    title = 'Partially Verified';
+    sub = `${okCount} of ${schemeTotal} documents verified. Please upload remaining ${schemeTotal - total} document(s) to complete verification.`;
+  } else if (failCount > 0 && okCount === 0) {
+    verdict = 'rejected'; icon = '❌'; cls = 'rejected';
+    title = 'Application Rejected';
+    sub = `${failCount} document(s) could not be verified. Please re-upload clearer copies or correct documents and try again.`;
+  } else {
+    verdict = 'pending'; icon = '⚠️'; cls = 'pending';
+    title = 'Partial Verification';
+    sub = `${okCount} documents verified, ${failCount} need attention. Review flagged documents above and re-upload if needed.`;
+  }
+
+  // Update tracker
+  trackerData[selectedScheme.id] = {
+    status: verdict === 'approved' ? 'approved' : verdict === 'rejected' ? 'rejected' : 'review',
+    date: new Date().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}),
+    notif: sub,
+    okCount, failCount, total, schemeTotal
+  };
+
+  const wrap = document.getElementById('verdictWrap');
+  wrap.style.display = 'block';
+  wrap.innerHTML = `
+    <div class="verdict-bar ${cls}">
+      <div class="verdict-icon">${icon}</div>
+      <div>
+        <div class="verdict-title">${title}</div>
+        <div class="verdict-sub">${sub}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      ${verdict==='approved' ? `<button class="action-btn primary" onclick="showSection('tracker')">📋 View in Tracker →</button>` : ''}
+      ${verdict==='rejected' || verdict==='pending' ? `<button class="action-btn" onclick="openUpload('${selectedScheme.id}')">🔄 Re-upload Documents</button>` : ''}
+      <button class="action-btn" onclick="showSection('results')">← Back to Schemes</button>
+    </div>`;
+
+  // Mark step 4 done
+  document.getElementById('pstep4').classList.add('done');
+  document.getElementById('pstep5').classList.add('active');
+}
+
+// ══════════════════════════════════════
+//  TRACKER
+// ══════════════════════════════════════
+function renderTracker() {
+  const ids = Object.keys(trackerData);
+  const tabs = document.getElementById('trackerTabs');
+  const pipeline = document.getElementById('pipeline');
+  const history = document.getElementById('statusHistory');
+  const notif = document.getElementById('trackerNotif');
+
+  if (!ids.length) {
+    tabs.innerHTML=''; pipeline.innerHTML=''; notif.style.display='none';
+    history.innerHTML=`<div class="zero-state"><div class="zero-icon">📭</div><h3>No Applications Yet</h3><p>Upload and verify documents for a scheme — your status will appear here.</p></div>`;
+    return;
+  }
+  notif.style.display='flex';
+  tabs.innerHTML = ids.map((id,i) => {
+    const s = SCHEMES.find(x => x.id===id);
+    return s ? `<button class="tracker-tab ${i===0?'active':''}" onclick="selectTrackerTab('${id}',this)">${s.icon} ${s.name}</button>` : '';
+  }).join('');
+  renderTrackerContent(ids[0]);
+}
+
+function selectTrackerTab(id, btn) {
+  document.querySelectorAll('.tracker-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrackerContent(id);
+}
+
+function renderTrackerContent(id) {
+  const data = trackerData[id];
+  const scheme = SCHEMES.find(s => s.id===id);
+  if (!data||!scheme) return;
+
+  document.getElementById('notifText').textContent = data.notif;
+
+  const pipeStages = [
+    {label:'Submitted', icon:'📤'},
+    {label:'AI Verified', icon:'🤖'},
+    {label: data.status==='rejected' ? 'Rejected' : 'Approved', icon: data.status==='rejected' ? '❌' : '✅'}
+  ];
+  const statusMap = {review:1, approved:2, rejected:2};
+  const curIdx = statusMap[data.status] ?? 0;
+
+  document.getElementById('pipeline').innerHTML = pipeStages.map((stage,i) => {
+    let cls = '';
+    if (i < curIdx) cls='done';
+    else if (i===curIdx) cls = data.status==='rejected'&&i===2 ? 'rejected' : 'active';
+    return `<div class="pipe-step ${cls}"><div class="pipe-circle">${stage.icon}</div><div class="pipe-label">${stage.label}</div></div>`;
+  }).join('');
+
+  const statusClass={submitted:'status-submitted',review:'status-review',approved:'status-approved',rejected:'status-rejected'}[data.status];
+  const statusLabel={submitted:'Submitted',review:'In Review',approved:'Approved ✅',rejected:'Rejected ❌'}[data.status];
+
+  document.getElementById('statusHistory').innerHTML = `
+    <div class="status-card">
+      <div class="status-row">
+        <div>
+          <div style="font-weight:700;font-size:.95rem">${scheme.name}</div>
+          <div class="status-date">${data.date}</div>
+        </div>
+        <span class="status-badge ${statusClass}">${statusLabel}</span>
+      </div>
+      <div style="margin-top:10px;font-size:.84rem;color:var(--muted)">${data.notif}</div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:.8rem;color:var(--muted)">
+          ✅ ${data.okCount} verified &nbsp; ${data.failCount>0?`⚠️ ${data.failCount} flagged`:''}
+        </span>
+      </div>
+    </div>
+    ${data.status==='rejected'?`
+    <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap">
+      <button class="action-btn" onclick="openUpload('${id}')">🔄 Re-upload Documents</button>
+    </div>`:''}`;
+}
+
+// ══════════════════════════════════════
+//  VOICE INPUT
+// ══════════════════════════════════════
+function startVoice(fieldId) {
+  if (!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)) {
+    showToast('Voice not supported. Please use Chrome.'); return;
+  }
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  const rec = new SR();
+  const btn = document.querySelector(`button.voice-btn[onclick="startVoice('${fieldId}')"]`);
+  rec.lang = currentLang==='hi' ? 'hi-IN' : currentLang==='es' ? 'es-ES' : 'en-US';
+  rec.start();
+  btn.classList.add('recording'); btn.textContent='⏹️';
+  rec.onresult = e => { document.getElementById(fieldId).value=e.results[0][0].transcript; btn.classList.remove('recording'); btn.textContent='🎤'; };
+  rec.onerror = () => { btn.classList.remove('recording'); btn.textContent='🎤'; showToast('Voice failed. Please type.'); };
+  rec.onend = () => { btn.classList.remove('recording'); btn.textContent='🎤'; };
+}
+
+// ══════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function closeOnboarding() { document.getElementById('onboarding').style.display='none'; }
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('progressWrap').style.display='none';
+  document.getElementById('bottomNav').classList.remove('visible');
+});
+</script>
+</body>
+</html>
